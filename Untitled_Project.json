@@ -1,0 +1,21 @@
+{
+  "project_name": "Untitled Project",
+  "nodes": {
+    "Switch-1": {
+      "x": 311,
+      "y": 178,
+      "type": "Switch"
+    },
+    "Switch-2": {
+      "x": 651,
+      "y": 174,
+      "type": "Switch"
+    }
+  },
+  "links": [
+    [
+      "Switch-1",
+      "Switch-2"
+    ]
+  ]
+}

@@ -16,32 +16,33 @@ except ImportError:
     messagebox.showerror("Error", "lldp_secure module not found. Please ensure it's in the same directory.")
     exit()
 
-# ==================== MODERN SOFT RENKLER ====================
+
+# ==================== PINK-PURPLE WARM THEME ====================
 THEME = {
-    "bg_dark": "#f5f5f7",
-    "bg_darker": "#ebebf0",
-    "bg_panel": "#ffffff",
-    "bg_light": "#fafafa",
-    "accent_blue": "#0085ff",
-    "accent_green": "#34c759",
-    "accent_orange": "#ff9500",
-    "accent_red": "#ff3b30",
-    "accent_purple": "#af52de",
-    "accent_cyan": "#32ade6",
-    "text_primary": "#1d1d1d",
-    "text_secondary": "#666666",
-    "text_tertiary": "#999999",
-    "success": "#34c759",
-    "error": "#ff3b30",
-    "warning": "#ff9500",
-    "info": "#0085ff"
+    "bg_dark": "#fef7fb",       # Sıcak pembe-mor arka plan
+    "bg_darker": "#fdf2f8",     # Hafif pembe gölgeler
+    "bg_panel": "#ffffff",      # Beyaz paneller
+    "bg_light": "#ffffff",      # Aydınlık alanlar
+    "accent_blue": "#7c3aed",   # Mor-mavi
+    "accent_purple": "#a855f7", # Parlak mor
+    "accent_red": "#ec4899",    # Pembe-kırmızı (magenta)
+    "accent_orange": "#f3607b", # Turuncu yerine pembe tonu
+    "accent_green": "#10b981",  # Mint yeşil (pembe ile uyumlu)
+    "accent_cyan": "#06b6d4",   # Cyan (mor ile uyumlu)
+    "text_primary": "#1f2937",  # Ana metin
+    "text_secondary": "#6b7280",# İkincil metin
+    "text_tertiary": "#9ca3af", # Üçüncül metin
+    "success": "#10b981",       # Başarı
+    "error": "#ec4899",         # Hata (pembe)
+    "warning": "#f59e0b",       # Uyarı (sarı yerine altın)
+    "info": "#7c3aed"           # Bilgi (mor)
 }
 
 # ==================== SVG ICON GENERATOR ====================
 def create_device_svg(device_type, size=64):
     """SVG formatında cihaz ikonları oluştur"""
     colors = {
-        "Router": "#ff9500",
+        "Router": "#ec4899",     # Pembe (turuncu yerine)
         "Switch": "#0085ff", 
         "PC": "#34c759",
         "Server": "#af52de"
@@ -557,7 +558,9 @@ class ModernNetworkSimulator:
         clicked_node = self.get_node_at(x, y)
 
         if "ADD_" in self.mode and self.mode != "ADD_LINK":
-            node_type = self.mode.replace("ADD_", "").capitalize()
+            raw_type = self.mode.replace("ADD_", "")
+            type_map = {"ROUTER": "Router", "SWITCH": "Switch", "PC": "PC", "SERVER": "Server"}
+            node_type = type_map.get(raw_type, raw_type.capitalize())
             name = f"{node_type}-{len(self.nodes)+1}"
             self.create_node(name, x, y, node_type)
         elif self.mode == "ADD_LINK":
@@ -1039,6 +1042,16 @@ Double-click devices in Topology View for details."""
 
             self.log_message(f"❌ VERDICT: PACKET REJECTED", tag="reject")
             eff = self.canvas.create_oval(receiver.x-35, receiver.y-35, receiver.x+35, receiver.y+35, outline=color, width=3)
+            
+            # YENİ EKLENEN UYARI PENCERESİ (POPUP)
+            reason = report.get('steps', [('', 'Unknown')])[-1][1]
+            popup_msg = (f"Hedef: {receiver.name}\n"
+                         f"Saldırgan: {sender.name} ({sender.ip})\n"
+                         f"Saldırı Tipi: {scenario}\n"
+                         f"Tespit Nedeni: {reason}\n\n"
+                         f"Sistem saldırıyı engelledi ve kaynağı karantinaya aldı.")
+            self.root.after(0, lambda: messagebox.showerror("🚨 Güvenlik İhlali Tespit Edildi", popup_msg))
+
         else:
             self.log_message(f"✅ VERDICT: PACKET ACCEPTED", tag="accept")
             eff = self.canvas.create_oval(receiver.x-35, receiver.y-35, receiver.x+35, receiver.y+35, outline=color, width=3)
